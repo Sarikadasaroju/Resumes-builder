@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ResumeForge – Build Your Resume</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0f0f0f;
+    --paper: #faf8f4;
+    --cream: #f2ede4;
+    --gold: #c9952a;
+    --gold-light: #e8c96a;
+    --rust: #b84a2e;
+    --sage: #4a6741;
+    --muted: #7a7468;
+    --border: #ddd8ce;
+    --shadow: 0 4px 24px rgba(15,15,15,0.10);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 18px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 3px solid var(--gold);
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+  }
+  .logo span { color: var(--gold); }
+  .header-btns { display: flex; gap: 12px; }
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 9px 20px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .btn-outline {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    color: var(--paper);
+  }
+  .btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+  .btn-gold {
+    background: var(--gold);
+    color: var(--ink);
+  }
+  .btn-gold:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+  /* ── Layout ── */
+  .workspace {
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    min-height: calc(100vh - 65px);
+  }
+
+  /* ── Form Panel ── */
+  .form-panel {
+    background: var(--cream);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    height: calc(100vh - 65px);
+    position: sticky;
+    top: 65px;
+  }
+
+  .tabs {
+    display: flex;
+    background: var(--ink);
+    border-bottom: 1px solid #2a2a2a;
+  }
+  .tab {
+    flex: 1;
+    padding: 12px 8px;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #888;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+  .tab:hover:not(.active) { color: #bbb; }
+
+  .section-pane { display: none; padding: 24px; }
+  .section-pane.active { display: block; }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 18px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--gold);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title .icon { font-size: 1rem; }
+
+  .field-group { margin-bottom: 16px; }
+  label {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  input, textarea, select {
+    width: 100%;
+    padding: 10px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    background: var(--paper);
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    color: var(--ink);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+  input:focus, textarea:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201,149,42,0.12);
+  }
+  textarea { resize: vertical; min-height: 80px; line-height: 1.5; }
+
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .card-item {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 14px;
+    position: relative;
+    border-left: 3px solid var(--gold);
+  }
+  .card-item .remove-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: none;
+    border: none;
+    color: var(--rust);
+    cursor: pointer;
+    font-size: 1rem;
+    line-height: 1;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+  }
+  .card-item .remove-btn:hover { opacity: 1; }
+
+  .add-btn {
+    width: 100%;
+    padding: 10px;
+    background: transparent;
+    border: 1.5px dashed var(--gold);
+    border-radius: 6px;
+    color: var(--gold);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 4px;
+  }
+  .add-btn:hover { background: rgba(201,149,42,0.08); }
+
+  /* ── Preview Panel ── */
+  .preview-panel {
+    background: #e8e4dc;
+    overflow-y: auto;
+    padding: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .preview-toolbar {
+    width: 100%;
+    max-width: 720px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .preview-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── Resume Paper ── */
+  #resume-paper {
+    width: 720px;
+    min-height: 960px;
+    background: #fff;
+    box-shadow: 0 8px 48px rgba(0,0,0,0.18), 0 2px 8px rgba(0,0,0,0.08);
+    border-radius: 3px;
+    overflow: hidden;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: #1a1a1a;
+  }
+
+  .resume-header {
+    background: var(--ink);
+    color: #fff;
+    padding: 36px 44px 30px;
+    position: relative;
+    overflow: hidden;
+  }
+  .resume-header::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 200px; height: 200px;
+    background: var(--gold);
+    opacity: 0.08;
+    border-radius: 50%;
+    transform: translate(60px, -80px);
+  }
+  .resume-header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 40%;
+    width: 3px; height: 100%;
+    background: var(--gold);
+    opacity: 0.3;
+  }
+
+  #rv-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+  #rv-title {
+    font-size: 0.95rem;
+    color: var(--gold-light);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+  }
+  .rv-contact-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 14px;
+  }
+  .rv-contact-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.78rem;
+    color: #ccc;
+    font-family: 'DM Mono', monospace;
+  }
+  .rv-contact-item .ci { color: var(--gold); font-size: 0.75rem; }
+
+  .resume-body {
+    display: grid;
+    grid-template-columns: 1fr 260px;
+    min-height: 700px;
+  }
+
+  .resume-main { padding: 28px 36px; border-right: 1px solid #f0ede8; }
+  .resume-side { background: #faf9f7; padding: 28px 24px; }
+
+  .rv-section { margin-bottom: 26px; }
+  .rv-section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+    border-bottom: 2px solid var(--gold);
+    padding-bottom: 5px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .rv-section-title::before {
+    content: '';
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+  }
+
+  .rv-job { margin-bottom: 16px; }
+  .rv-job-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 3px; }
+  .rv-job-title { font-weight: 700; font-size: 0.92rem; color: var(--ink); }
+  .rv-job-date { font-size: 0.75rem; color: var(--muted); font-family: 'DM Mono', monospace; white-space: nowrap; }
+  .rv-job-company { font-size: 0.82rem; color: var(--gold); font-weight: 600; margin-bottom: 5px; }
+  .rv-job-desc { font-size: 0.82rem; color: #444; line-height: 1.6; }
+
+  .rv-edu { margin-bottom: 14px; }
+  .rv-edu-degree { font-weight: 700; font-size: 0.9rem; }
+  .rv-edu-school { font-size: 0.82rem; color: var(--gold); font-weight: 600; }
+  .rv-edu-year { font-size: 0.75rem; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+  .rv-project { margin-bottom: 14px; }
+  .rv-project-name { font-weight: 700; font-size: 0.9rem; color: var(--ink); }
+  .rv-project-tech { font-size: 0.75rem; color: var(--gold); font-weight: 600; margin-bottom: 3px; }
+  .rv-project-desc { font-size: 0.82rem; color: #444; line-height: 1.5; }
+
+  .rv-summary { font-size: 0.85rem; color: #444; line-height: 1.65; margin-bottom: 20px; font-style: italic; }
+
+  /* Skills */
+  .skill-tag {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 3px;
+    margin: 3px 3px 3px 0;
+    letter-spacing: 0.3px;
+  }
+
+  .side-section { margin-bottom: 22px; }
+  .side-section-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .skill-bar-row { margin-bottom: 8px; }
+  .skill-bar-label { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 500; margin-bottom: 3px; }
+  .skill-bar-track { height: 4px; background: #e8e4dc; border-radius: 2px; }
+  .skill-bar-fill { height: 4px; background: var(--gold); border-radius: 2px; }
+
+  .lang-item { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 6px; }
+  .lang-level { color: var(--muted); font-size: 0.75rem; }
+
+  .cert-item { font-size: 0.8rem; margin-bottom: 6px; padding-left: 10px; border-left: 2px solid var(--gold); }
+  .cert-issuer { font-size: 0.73rem; color: var(--muted); }
+
+  /* Empty state */
+  .empty-hint { color: var(--border); font-style: italic; font-size: 0.8rem; }
+
+  /* Print */
+  @media print {
+    header, .form-panel, .preview-toolbar { display: none !important; }
+    .workspace { grid-template-columns: 1fr; }
+    .preview-panel { padding: 0; background: #fff; }
+    #resume-paper { box-shadow: none; width: 100%; }
+  }
+
+  @media (max-width: 900px) {
+    .workspace { grid-template-columns: 1fr; }
+    .form-panel { height: auto; position: static; }
+    .preview-panel { padding: 20px; }
+    #resume-paper { width: 100%; font-size: 0.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Resume<span>Forge</span></div>
+  <div class="header-btns">
+    <button class="btn btn-outline" onclick="window.print()">🖨 Print</button>
+    <button class="btn btn-gold" onclick="downloadResume()">⬇ Download PDF</button>
+  </div>
+</header>
+
+<div class="workspace">
+
+  <!-- ── FORM PANEL ── -->
+  <div class="form-panel">
+    <div class="tabs">
+      <div class="tab active" onclick="showTab('basics')">Basics</div>
+      <div class="tab" onclick="showTab('experience')">Work</div>
+      <div class="tab" onclick="showTab('education')">Edu</div>
+      <div class="tab" onclick="showTab('skills')">Skills</div>
+      <div class="tab" onclick="showTab('projects')">Projects</div>
+      <div class="tab" onclick="showTab('extras')">Extras</div>
+    </div>
+
+    <!-- BASICS -->
+    <div class="section-pane active" id="pane-basics">
+      <div class="section-title"><span class="icon">👤</span> Personal Info</div>
+      <div class="field-group"><label>Full Name</label><input id="f-name" placeholder="e.g. Arjun Reddy" oninput="updateResume()"></div>
+      <div class="field-group"><label>Job Title</label><input id="f-title" placeholder="e.g. Frontend Developer" oninput="updateResume()"></div>
+      <div class="field-group"><label>Professional Summary</label><textarea id="f-summary" rows="3" placeholder="A brief 2-3 line summary about yourself..." oninput="updateResume()"></textarea></div>
+      <div class="row-2">
+        <div class="field-group"><label>Email</label><input id="f-email" placeholder="you@email.com" oninput="updateResume()"></div>
+        <div class="field-group"><label>Phone</label><input id="f-phone" placeholder="+91 9876543210" oninput="updateResume()"></div>
+      </div>
+      <div class="row-2">
+        <div class="field-group"><label>Location</label><input id="f-location" placeholder="Hyderabad, India" oninput="updateResume()"></div>
+        <div class="field-group"><label>LinkedIn</label><input id="f-linkedin" placeholder="linkedin.com/in/..." oninput="updateResume()"></div>
+      </div>
+      <div class="row-2">
+        <div class="field-group"><label>GitHub</label><input id="f-github" placeholder="github.com/..." oninput="updateResume()"></div>
+        <div class="field-group"><label>Portfolio</label><input id="f-portfolio" placeholder="yoursite.com" oninput="updateResume()"></div>
+      </div>
+    </div>
+
+    <!-- EXPERIENCE -->
+    <div class="section-pane" id="pane-experience">
+      <div class="section-title"><span class="icon">💼</span> Work Experience</div>
+      <div id="exp-list"></div>
+      <button class="add-btn" onclick="addExperience()">+ Add Experience</button>
+    </div>
+
+    <!-- EDUCATION -->
+    <div class="section-pane" id="pane-education">
+      <div class="section-title"><span class="icon">🎓</span> Education</div>
+      <div id="edu-list"></div>
+      <button class="add-btn" onclick="addEducation()">+ Add Education</button>
+    </div>
+
+    <!-- SKILLS -->
+    <div class="section-pane" id="pane-skills">
+      <div class="section-title"><span class="icon">⚡</span> Skills</div>
+      <div class="field-group">
+        <label>Technical Skills (comma separated)</label>
+        <textarea id="f-tech-skills" rows="3" placeholder="HTML, CSS, JavaScript, React, Git, Node.js, Tailwind CSS..." oninput="updateResume()"></textarea>
+      </div>
+      <div class="field-group">
+        <label>Soft Skills (comma separated)</label>
+        <textarea id="f-soft-skills" rows="2" placeholder="Team player, Communication, Problem solving..." oninput="updateResume()"></textarea>
+      </div>
+      <div id="skill-bars-section">
+        <div class="section-title" style="margin-top:20px"><span class="icon">📊</span> Skill Ratings</div>
+        <div id="skill-bars-list"></div>
+        <button class="add-btn" onclick="addSkillBar()">+ Add Skill Rating</button>
+      </div>
+    </div>
+
+    <!-- PROJECTS -->
+    <div class="section-pane" id="pane-projects">
+      <div class="section-title"><span class="icon">🚀</span> Projects</div>
+      <div id="proj-list"></div>
+      <button class="add-btn" onclick="addProject()">+ Add Project</button>
+    </div>
+
+    <!-- EXTRAS -->
+    <div class="section-pane" id="pane-extras">
+      <div class="section-title"><span class="icon">🌐</span> Languages & Certifications</div>
+      <div id="lang-list"></div>
+      <button class="add-btn" onclick="addLanguage()">+ Add Language</button>
+      <div style="margin-top:20px">
+        <div class="section-title"><span class="icon">🏅</span> Certifications</div>
+        <div id="cert-list"></div>
+        <button class="add-btn" onclick="addCert()">+ Add Certification</button>
+      </div>
+    </div>
+
+  </div><!-- /form-panel -->
+
+  <!-- ── PREVIEW PANEL ── -->
+  <div class="preview-panel">
+    <div class="preview-toolbar">
+      <span class="preview-label">📄 Live Preview</span>
+      <span class="preview-label" style="color:var(--gold)">ResumeForge</span>
+    </div>
+
+    <div id="resume-paper">
+      <!-- Header -->
+      <div class="resume-header">
+        <div id="rv-name">Your Name</div>
+        <div id="rv-title">Frontend Developer</div>
+        <div class="rv-contact-row" id="rv-contacts"></div>
+      </div>
+
+      <!-- Body -->
+      <div class="resume-body">
+        <div class="resume-main">
+          <div id="rv-summary-section" class="rv-section" style="display:none">
+            <div class="rv-section-title">Profile</div>
+            <div id="rv-summary" class="rv-summary"></div>
+          </div>
+
+          <div id="rv-exp-section" class="rv-section" style="display:none">
+            <div class="rv-section-title">Experience</div>
+            <div id="rv-exp-list"></div>
+          </div>
+
+          <div id="rv-proj-section" class="rv-section" style="display:none">
+            <div class="rv-section-title">Projects</div>
+            <div id="rv-proj-list"></div>
+          </div>
+
+          <div id="rv-edu-section" class="rv-section" style="display:none">
+            <div class="rv-section-title">Education</div>
+            <div id="rv-edu-list"></div>
+          </div>
+
+          <div id="rv-skills-section" class="rv-section" style="display:none">
+            <div class="rv-section-title">Technical Skills</div>
+            <div id="rv-skills-tags"></div>
+          </div>
+        </div>
+
+        <div class="resume-side">
+          <div id="rv-soft-section" class="side-section" style="display:none">
+            <div class="side-section-title">Soft Skills</div>
+            <div id="rv-soft-tags"></div>
+          </div>
+          <div id="rv-skillbars-section" class="side-section" style="display:none">
+            <div class="side-section-title">Proficiency</div>
+            <div id="rv-skill-bars"></div>
+          </div>
+          <div id="rv-lang-section" class="side-section" style="display:none">
+            <div class="side-section-title">Languages</div>
+            <div id="rv-lang-list"></div>
+          </div>
+          <div id="rv-cert-section" class="side-section" style="display:none">
+            <div class="side-section-title">Certifications</div>
+            <div id="rv-cert-list"></div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /resume-paper -->
+  </div><!-- /preview-panel -->
+
+</div><!-- /workspace -->
+
+<script>
+// ── State ──
+const state = {
+  experience: [],
+  education: [],
+  skillBars: [],
+  projects: [],
+  languages: [],
+  certifications: []
+};
+
+// ── Tabs ──
+function showTab(id) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', ['basics','experience','education','skills','projects','extras'][i] === id));
+  document.querySelectorAll('.section-pane').forEach(p => p.classList.remove('active'));
+  document.getElementById('pane-' + id).classList.add('active');
+}
+
+// ── Experience ──
+function addExperience() {
+  const id = Date.now();
+  state.experience.push({ id, title:'', company:'', start:'', end:'', desc:'' });
+  renderExpForms(); updateResume();
+}
+function removeExperience(id) {
+  state.experience = state.experience.filter(e => e.id !== id);
+  renderExpForms(); updateResume();
+}
+function renderExpForms() {
+  const el = document.getElementById('exp-list');
+  el.innerHTML = state.experience.map(e => `
+    <div class="card-item">
+      <button class="remove-btn" onclick="removeExperience(${e.id})">✕</button>
+      <div class="field-group"><label>Job Title</label><input value="${e.title}" placeholder="Frontend Developer" oninput="state.experience.find(x=>x.id===${e.id}).title=this.value;updateResume()"></div>
+      <div class="field-group"><label>Company</label><input value="${e.company}" placeholder="Google, Startup, etc." oninput="state.experience.find(x=>x.id===${e.id}).company=this.value;updateResume()"></div>
+      <div class="row-2">
+        <div class="field-group"><label>Start</label><input value="${e.start}" placeholder="Jan 2023" oninput="state.experience.find(x=>x.id===${e.id}).start=this.value;updateResume()"></div>
+        <div class="field-group"><label>End</label><input value="${e.end}" placeholder="Present" oninput="state.experience.find(x=>x.id===${e.id}).end=this.value;updateResume()"></div>
+      </div>
+      <div class="field-group"><label>Description</label><textarea placeholder="Key achievements and responsibilities..." oninput="state.experience.find(x=>x.id===${e.id}).desc=this.value;updateResume()">${e.desc}</textarea></div>
+    </div>
+  `).join('');
+}
+
+// ── Education ──
+function addEducation() {
+  const id = Date.now();
+  state.education.push({ id, degree:'', school:'', year:'', gpa:'' });
+  renderEduForms(); updateResume();
+}
+function removeEducation(id) {
+  state.education = state.education.filter(e => e.id !== id);
+  renderEduForms(); updateResume();
+}
+function renderEduForms() {
+  const el = document.getElementById('edu-list');
+  el.innerHTML = state.education.map(e => `
+    <div class="card-item">
+      <button class="remove-btn" onclick="removeEducation(${e.id})">✕</button>
+      <div class="field-group"><label>Degree / Course</label><input value="${e.degree}" placeholder="B.Tech Computer Science" oninput="state.education.find(x=>x.id===${e.id}).degree=this.value;updateResume()"></div>
+      <div class="field-group"><label>College / School</label><input value="${e.school}" placeholder="JNTU Hyderabad" oninput="state.education.find(x=>x.id===${e.id}).school=this.value;updateResume()"></div>
+      <div class="row-2">
+        <div class="field-group"><label>Year</label><input value="${e.year}" placeholder="2020 – 2024" oninput="state.education.find(x=>x.id===${e.id}).year=this.value;updateResume()"></div>
+        <div class="field-group"><label>GPA / %</label><input value="${e.gpa}" placeholder="8.5 / 10" oninput="state.education.find(x=>x.id===${e.id}).gpa=this.value;updateResume()"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── Skill Bars ──
+function addSkillBar() {
+  const id = Date.now();
+  state.skillBars.push({ id, name:'', level: 80 });
+  renderSkillBarForms(); updateResume();
+}
+function removeSkillBar(id) {
+  state.skillBars = state.skillBars.filter(s => s.id !== id);
+  renderSkillBarForms(); updateResume();
+}
+function renderSkillBarForms() {
+  const el = document.getElementById('skill-bars-list');
+  el.innerHTML = state.skillBars.map(s => `
+    <div class="card-item" style="padding:12px 14px">
+      <button class="remove-btn" onclick="removeSkillBar(${s.id})">✕</button>
+      <div class="row-2">
+        <div class="field-group" style="margin:0"><label>Skill</label><input value="${s.name}" placeholder="React" oninput="state.skillBars.find(x=>x.id===${s.id}).name=this.value;updateResume()"></div>
+        <div class="field-group" style="margin:0"><label>Level (${s.level}%)</label><input type="range" min="10" max="100" value="${s.level}" oninput="state.skillBars.find(x=>x.id===${s.id}).level=parseInt(this.value);renderSkillBarForms();updateResume()"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── Projects ──
+function addProject() {
+  const id = Date.now();
+  state.projects.push({ id, name:'', tech:'', desc:'', link:'' });
+  renderProjectForms(); updateResume();
+}
+function removeProject(id) {
+  state.projects = state.projects.filter(p => p.id !== id);
+  renderProjectForms(); updateResume();
+}
+function renderProjectForms() {
+  const el = document.getElementById('proj-list');
+  el.innerHTML = state.projects.map(p => `
+    <div class="card-item">
+      <button class="remove-btn" onclick="removeProject(${p.id})">✕</button>
+      <div class="field-group"><label>Project Name</label><input value="${p.name}" placeholder="Weather App" oninput="state.projects.find(x=>x.id===${p.id}).name=this.value;updateResume()"></div>
+      <div class="field-group"><label>Technologies Used</label><input value="${p.tech}" placeholder="React, API, CSS" oninput="state.projects.find(x=>x.id===${p.id}).tech=this.value;updateResume()"></div>
+      <div class="field-group"><label>Description</label><textarea placeholder="What it does and what you built..." oninput="state.projects.find(x=>x.id===${p.id}).desc=this.value;updateResume()">${p.desc}</textarea></div>
+    </div>
+  `).join('');
+}
+
+// ── Languages ──
+function addLanguage() {
+  const id = Date.now();
+  state.languages.push({ id, name:'', level:'' });
+  renderLangForms(); updateResume();
+}
+function removeLanguage(id) {
+  state.languages = state.languages.filter(l => l.id !== id);
+  renderLangForms(); updateResume();
+}
+function renderLangForms() {
+  const el = document.getElementById('lang-list');
+  el.innerHTML = state.languages.map(l => `
+    <div class="card-item" style="padding:12px 14px">
+      <button class="remove-btn" onclick="removeLanguage(${l.id})">✕</button>
+      <div class="row-2">
+        <div class="field-group" style="margin:0"><label>Language</label><input value="${l.name}" placeholder="Telugu" oninput="state.languages.find(x=>x.id===${l.id}).name=this.value;updateResume()"></div>
+        <div class="field-group" style="margin:0"><label>Level</label><input value="${l.level}" placeholder="Native / Fluent" oninput="state.languages.find(x=>x.id===${l.id}).level=this.value;updateResume()"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── Certifications ──
+function addCert() {
+  const id = Date.now();
+  state.certifications.push({ id, name:'', issuer:'', year:'' });
+  renderCertForms(); updateResume();
+}
+function removeCert(id) {
+  state.certifications = state.certifications.filter(c => c.id !== id);
+  renderCertForms(); updateResume();
+}
+function renderCertForms() {
+  const el = document.getElementById('cert-list');
+  el.innerHTML = state.certifications.map(c => `
+    <div class="card-item" style="padding:12px 14px">
+      <button class="remove-btn" onclick="removeCert(${c.id})">✕</button>
+      <div class="field-group"><label>Certificate Name</label><input value="${c.name}" placeholder="React – Meta Certificate" oninput="state.certifications.find(x=>x.id===${c.id}).name=this.value;updateResume()"></div>
+      <div class="row-2">
+        <div class="field-group"><label>Issuer</label><input value="${c.issuer}" placeholder="Coursera / freeCodeCamp" oninput="state.certifications.find(x=>x.id===${c.id}).issuer=this.value;updateResume()"></div>
+        <div class="field-group"><label>Year</label><input value="${c.year}" placeholder="2024" oninput="state.certifications.find(x=>x.id===${c.id}).year=this.value;updateResume()"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── Main Update ──
+function updateResume() {
+  const name = document.getElementById('f-name').value || 'Your Name';
+  const title = document.getElementById('f-title').value || 'Frontend Developer';
+  const summary = document.getElementById('f-summary').value;
+  const email = document.getElementById('f-email').value;
+  const phone = document.getElementById('f-phone').value;
+  const location = document.getElementById('f-location').value;
+  const linkedin = document.getElementById('f-linkedin').value;
+  const github = document.getElementById('f-github').value;
+  const portfolio = document.getElementById('f-portfolio').value;
+  const techSkills = document.getElementById('f-tech-skills').value;
+  const softSkills = document.getElementById('f-soft-skills').value;
+
+  document.getElementById('rv-name').textContent = name;
+  document.getElementById('rv-title').textContent = title;
+
+  // Contacts
+  const contacts = [
+    email && `<div class="rv-contact-item"><span class="ci">✉</span> ${email}</div>`,
+    phone && `<div class="rv-contact-item"><span class="ci">📞</span> ${phone}</div>`,
+    location && `<div class="rv-contact-item"><span class="ci">📍</span> ${location}</div>`,
+    linkedin && `<div class="rv-contact-item"><span class="ci">in</span> ${linkedin}</div>`,
+    github && `<div class="rv-contact-item"><span class="ci">⌥</span> ${github}</div>`,
+    portfolio && `<div class="rv-contact-item"><span class="ci">🌐</span> ${portfolio}</div>`,
+  ].filter(Boolean).join('');
+  document.getElementById('rv-contacts').innerHTML = contacts;
+
+  // Summary
+  const summarySection = document.getElementById('rv-summary-section');
+  summarySection.style.display = summary ? 'block' : 'none';
+  document.getElementById('rv-summary').textContent = summary;
+
+  // Experience
+  const expSection = document.getElementById('rv-exp-section');
+  expSection.style.display = state.experience.length ? 'block' : 'none';
+  document.getElementById('rv-exp-list').innerHTML = state.experience.map(e => `
+    <div class="rv-job">
+      <div class="rv-job-header">
+        <div class="rv-job-title">${e.title || 'Job Title'}</div>
+        <div class="rv-job-date">${[e.start, e.end].filter(Boolean).join(' – ')}</div>
+      </div>
+      <div class="rv-job-company">${e.company || 'Company Name'}</div>
+      <div class="rv-job-desc">${e.desc || ''}</div>
+    </div>
+  `).join('');
+
+  // Projects
+  const projSection = document.getElementById('rv-proj-section');
+  projSection.style.display = state.projects.length ? 'block' : 'none';
+  document.getElementById('rv-proj-list').innerHTML = state.projects.map(p => `
+    <div class="rv-project">
+      <div class="rv-project-name">${p.name || 'Project Name'}</div>
+      ${p.tech ? `<div class="rv-project-tech">${p.tech}</div>` : ''}
+      <div class="rv-project-desc">${p.desc || ''}</div>
+    </div>
+  `).join('');
+
+  // Education
+  const eduSection = document.getElementById('rv-edu-section');
+  eduSection.style.display = state.education.length ? 'block' : 'none';
+  document.getElementById('rv-edu-list').innerHTML = state.education.map(e => `
+    <div class="rv-edu">
+      <div class="rv-edu-degree">${e.degree || 'Degree'}</div>
+      <div class="rv-edu-school">${e.school || 'College'}</div>
+      <div class="rv-edu-year">${[e.year, e.gpa ? 'GPA: ' + e.gpa : ''].filter(Boolean).join(' · ')}</div>
+    </div>
+  `).join('');
+
+  // Tech Skills
+  const techArr = techSkills.split(',').map(s => s.trim()).filter(Boolean);
+  const skillsSection = document.getElementById('rv-skills-section');
+  skillsSection.style.display = techArr.length ? 'block' : 'none';
+  document.getElementById('rv-skills-tags').innerHTML = techArr.map(s => `<span class="skill-tag">${s}</span>`).join('');
+
+  // Soft Skills
+  const softArr = softSkills.split(',').map(s => s.trim()).filter(Boolean);
+  const softSection = document.getElementById('rv-soft-section');
+  softSection.style.display = softArr.length ? 'block' : 'none';
+  document.getElementById('rv-soft-tags').innerHTML = softArr.map(s => `<span class="skill-tag" style="background:#4a6741">${s}</span>`).join('');
+
+  // Skill bars
+  const sbSection = document.getElementById('rv-skillbars-section');
+  sbSection.style.display = state.skillBars.length ? 'block' : 'none';
+  document.getElementById('rv-skill-bars').innerHTML = state.skillBars.map(s => `
+    <div class="skill-bar-row">
+      <div class="skill-bar-label"><span>${s.name || 'Skill'}</span><span style="color:var(--gold)">${s.level}%</span></div>
+      <div class="skill-bar-track"><div class="skill-bar-fill" style="width:${s.level}%"></div></div>
+    </div>
+  `).join('');
+
+  // Languages
+  const langSection = document.getElementById('rv-lang-section');
+  langSection.style.display = state.languages.length ? 'block' : 'none';
+  document.getElementById('rv-lang-list').innerHTML = state.languages.map(l => `
+    <div class="lang-item"><span>${l.name || 'Language'}</span><span class="lang-level">${l.level}</span></div>
+  `).join('');
+
+  // Certs
+  const certSection = document.getElementById('rv-cert-section');
+  certSection.style.display = state.certifications.length ? 'block' : 'none';
+  document.getElementById('rv-cert-list').innerHTML = state.certifications.map(c => `
+    <div class="cert-item">
+      <div>${c.name || 'Certificate'}</div>
+      <div class="cert-issuer">${[c.issuer, c.year].filter(Boolean).join(' · ')}</div>
+    </div>
+  `).join('');
+}
+
+function downloadResume() {
+  window.print();
+}
+
+// Init
+updateResume();
+</script>
+</body>
+</html>
